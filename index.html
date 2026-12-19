@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081426">
+<title>USTRP Radar · Winter Edition</title>
+<style>
+:root{color-scheme:dark;--base:#071322;--panel:#0d2035;--border:#27465e;--ice:#9ce8ff;--muted:#89a8c1;--ink:#eef8ff;--mint:#60e5c4;font-family:"Segoe UI",Inter,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--base);color:var(--ink)}
+body{overflow:hidden;background:radial-gradient(ellipse at 70% 0%,#163759,transparent 58%),#071322}
+button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #9ce8ff;outline-offset:3px}
+.app{height:100%;display:grid;grid-template-rows:66px 126px minmax(0,1fr) 30px}
+.topbar{display:flex;align-items:center;gap:22px;padding:0 22px;background:#0a192b;border-bottom:1px solid #2a435a;z-index:2}
+.brand{display:flex;align-items:center;gap:11px;white-space:nowrap;font-size:19px;font-weight:800;letter-spacing:.055em}
+.brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #a1e9ff88;border-radius:13px;background:linear-gradient(145deg,#297cb2,#102f57);box-shadow:inset 0 1px #d1f6ff66,0 0 18px #3cbfff30}
+.brand-mark svg{width:29px;height:29px}
+.brand small{display:block;color:#86b4d2;font-size:8px;letter-spacing:.24em;margin-top:3px;font-weight:700}
+.nav{display:flex;gap:4px;padding:4px;border:1px solid #26435b;background:#081727;border-radius:12px}
+.nav button{border:0;background:transparent;padding:9px 13px;border-radius:8px;font-size:11px;font-weight:750;letter-spacing:.06em;color:#9bb7ce}
+.nav button.active{background:linear-gradient(135deg,#21638e,#194569);color:#e6faff;box-shadow:inset 0 1px #91e5ff55}
+.nav button:hover,.icon-button:hover,.filter:hover,.map-controls button:hover{background:#1b4160;color:white}
+.search{margin-left:auto;position:relative;width:min(310px,27vw)}
+.search input{width:100%;height:38px;border:1px solid #30516a;border-radius:11px;background:#10263b;color:#effaff;padding:0 32px 0 35px;outline:none}
+.search input:focus{border-color:var(--ice)}
+.glass{position:absolute;left:12px;top:8px;color:#8dc4df;font-size:18px}.shortcut{position:absolute;right:11px;top:11px;font-size:11px;color:#7899b2}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.icon-button,.connection{height:38px;border:1px solid #30516a;background:#10263b;border-radius:10px;padding:0 11px}
+.connection{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:750;letter-spacing:.09em;color:#c0dfef}
+.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7fabc1;box-shadow:0 0 0 3px #79b4d022}
+.led.live{background:var(--mint);box-shadow:0 0 10px #60e5c488}.led.demo{background:#80cfff}
+.winter-banner{position:relative;overflow:hidden;margin:10px 14px 0;border:1px solid #31546f;border-radius:15px;background:#112d49}
+.winter-scene{position:absolute;inset:0;width:100%;height:100%}
+.winter-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a1c32 0%,#0b2138dd 29%,transparent 68%);pointer-events:none}
+.winter-copy{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 23px}
+.winter-eyebrow{display:flex;align-items:center;gap:8px;color:#9ce8ff;font-size:9px;letter-spacing:.2em;font-weight:800}
+.winter-spark{font-size:15px}.winter-rule{height:1px;width:36px;background:#6fb7d3}
+.winter-title{font-size:clamp(25px,3vw,39px);line-height:1.12;letter-spacing:-.05em;font-weight:800;color:#f1fbff}
+.winter-title span{font-size:.52em;color:#a6eaff;vertical-align:middle}
+.winter-subtitle{font-size:12px;color:#a9c8df;margin-top:2px}
+.winter-badge{position:absolute;right:15px;bottom:12px;z-index:1;border:1px solid #7ec5e766;border-radius:20px;padding:6px 10px;background:#0b233bc9;font-size:9px;letter-spacing:.14em;color:#c2eeff;font-weight:800}
+.main{min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:10px 14px}
+.sidebar,.detail,.map-wrap{min-width:0;border:1px solid var(--border);border-radius:16px;box-shadow:inset 0 1px #b4e8ff0d,0 7px 20px #0003}
+.sidebar{grid-column:1;grid-row:1 / 3;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:linear-gradient(160deg,#102a42,#0a1a2c 60%)}
+.side-head{padding:16px 13px 13px;border-bottom:1px solid var(--border);background:linear-gradient(120deg,#16354f,#10243a)}
+.side-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.04em}
+.side-title:before{content:"";width:3px;height:17px;border-radius:4px;background:#82dfff;box-shadow:0 0 9px #67d9ff77}
+.count-pill{margin-left:auto;border:1px solid #396587;border-radius:20px;background:#193b57;color:#aeeaff;padding:3px 8px;font-size:10px}
+.filter-row{display:flex;gap:5px;margin-top:13px}
+.filter{border:1px solid #30516b;background:#10283e;color:#a9c5d9;border-radius:20px;padding:6px 9px;font-size:9px;font-weight:750;letter-spacing:.04em}
+.filter.active{background:#20577e;border-color:#65b8e4;color:#e3f8ff}
+.list-labels,.flight{display:grid;grid-template-columns:minmax(0,1fr) 51px 35px;gap:4px}
+.list-labels{padding:10px 10px 7px;color:#87a9c2;font-size:8px;font-weight:750;letter-spacing:.07em}
+.flight-list{flex:1;min-height:0;overflow:auto;scrollbar-color:#325774 transparent;scrollbar-width:thin}
+.flight{width:100%;align-items:center;text-align:left;background:transparent;border:0;border-top:1px solid #20384e;border-left:3px solid transparent;padding:10px 7px}
+.flight:hover,.flight.selected{background:#173651}.flight.selected{border-left-color:#8ae3ff}
+.flight-main,.callsign,.aircraft{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.callsign,.aircraft{display:block}.callsign{font-size:12px;font-weight:800}.aircraft{font-size:10px;color:var(--muted);margin-top:4px}
+.flight-num{text-align:right;font-size:10px;color:#d4e9f7}.flight-num small{display:block;font-size:8px;color:var(--muted)}
+.empty{margin:12px;padding:15px 11px;border:1px dashed #31536c;border-radius:12px;color:#a1bbce;font-size:12px;line-height:1.5}
+.map-wrap{grid-column:2;grid-row:1;position:relative;overflow:hidden;min-height:0;background:#b8cbd0}
+#map{display:block;width:100%;height:100%;cursor:grab;touch-action:none}#map.dragging{cursor:grabbing}
+.map-topline,.map-controls,.map-legend{position:absolute;display:flex;gap:7px}
+.map-topline{top:12px;left:12px;pointer-events:none}
+.map-chip,.map-controls button,.map-legend{background:#0b2038ed;border:1px solid #507a98;color:#d9f4ff;box-shadow:0 4px 12px #07132255}
+.map-chip{border-radius:9px;padding:7px 10px;font-size:10px;font-weight:750;letter-spacing:.07em}
+.map-controls{top:12px;right:12px;flex-direction:column}
+.map-controls button{width:37px;height:37px;border-radius:11px;font-size:19px}
+.map-legend{bottom:12px;left:12px;border-radius:10px;padding:7px 9px;font-size:10px;align-items:center}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.map-attribution{position:absolute;bottom:5px;right:8px;font-size:8px;color:#203b49;text-shadow:0 1px 3px white}
+.detail{grid-column:2;grid-row:2;display:grid;grid-template-columns:1.15fr 1.35fr 1fr .85fr;align-items:stretch;background:linear-gradient(120deg,#112a42,#0a1b30);overflow:hidden}
+.detail-head,.detail-section{min-width:0;padding:12px;border-right:1px solid var(--border)}
+.detail-kicker,.section-label{color:#8eb7d1;font-size:9px;font-weight:800;letter-spacing:.12em}
+.detail-name{font-size:20px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+.detail-type{font-size:10px;color:#aac6d9;margin-top:3px}
+.detail-live{display:inline-flex;align-items:center;gap:6px;border-radius:20px;background:#113d40;color:#8cead5;font-size:8px;font-weight:800;letter-spacing:.07em;padding:4px 7px;margin-top:6px}
+.section-label{margin-bottom:8px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.metric-label{font-size:8px;color:#8baec5;letter-spacing:.07em}
+.metric-value{font-size:14px;font-weight:750;color:#e0f6ff;margin-top:2px}
+.route{display:flex;align-items:center;gap:5px;margin:9px 0}
+.route-point{width:8px;height:8px;border:2px solid var(--ice);border-radius:50%}
+.route-line{flex:1;border-top:1px dashed #5586a5}
+.route-caption{display:flex;justify-content:space-between;font-size:10px;color:#cce6f6;gap:5px}
+.route-caption small{display:block;color:var(--muted);font-size:8px}
+.about{display:none}
+.statusbar{display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-top:1px solid #28465e;color:#8bacc4;background:#091829;font-size:9px;letter-spacing:.04em}
+.status-left,.status-right{display:flex;gap:13px}.toast{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);padding:10px 15px;border:1px solid #3c6785;border-radius:10px;background:#102a43;color:#e3f8ff;opacity:0;pointer-events:none;transition:opacity .2s;font-size:12px;z-index:5}.toast.show{opacity:1}
+@media(max-width:1050px){.topbar{gap:12px;padding:0 12px}.nav button{padding:8px}.main{grid-template-columns:190px minmax(0,1fr)}.detail{grid-template-columns:1fr 1.3fr 1fr}.detail-section:nth-of-type(4){display:none}}
+@media(max-width:760px){.app{grid-template-rows:56px 86px minmax(0,1fr) 24px}.nav,.winter-badge{display:none}.brand{font-size:14px}.brand-mark{width:34px;height:34px}.search{width:auto;flex:1}.search input{font-size:11px}.main{grid-template-columns:150px minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:6px;gap:6px}.sidebar{grid-row:1}.detail{display:none}.winter-banner{margin:5px 6px 0}.winter-copy{padding:0 12px}.winter-title{font-size:25px}.winter-subtitle{font-size:10px}.list-labels,.flight{grid-template-columns:1fr 38px}.list-labels span:last-child,.flight-num:last-child{display:none}.filter{padding:5px}.side-head{padding:9px 7px}.side-title{font-size:11px}}
+@media(max-width:500px){.main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(90px,.45fr)}.map-wrap{grid-column:1;grid-row:1}.sidebar{grid-column:1;grid-row:2}.side-head{display:flex;align-items:center;justify-content:space-between}.filter-row{margin:0}.list-labels{display:none}.brand small,.nav-actions .icon-button,.shortcut,.status-right,.status-left span:nth-child(3),.map-attribution{display:none}.topbar{gap:7px;padding:0 7px}.connection{padding:0 6px;font-size:8px}.search input{padding-left:26px}.glass{left:7px}.winter-eyebrow{font-size:8px}.map-legend{font-size:8px;gap:4px}}
+/* Seasonal details */
+.winter-banner:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(circle,#d5f5ff 1px,transparent 1.8px),radial-gradient(circle,#b8e9ff 1.2px,transparent 2px);background-size:61px 37px,97px 63px;background-position:0 0,17px 9px;opacity:.38}
+.side-footer{margin:0 10px 10px;padding:12px;border:1px solid #335872;border-radius:12px;background:linear-gradient(135deg,#173b56,#10263c);color:#a7c7dc}
+.side-footer strong{display:block;color:#d4f1ff;font-size:10px;letter-spacing:.1em;margin-bottom:4px}
+.side-footer span{font-size:10px;line-height:1.45}
+.empty:before{content:"";display:block;width:100%;height:78px;margin:0 auto 9px;background:center/112px 78px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 78'%3E%3Cg fill='none' stroke='%235a9bbd'%3E%3Ccircle cx='56' cy='38' r='30' opacity='.45'/%3E%3Ccircle cx='56' cy='38' r='21' opacity='.6'/%3E%3Ccircle cx='56' cy='38' r='12' opacity='.6'/%3E%3Cpath d='M20 38h72M56 3v70M56 38l22-22' opacity='.7'/%3E%3C/g%3E%3Cpath d='M56 25l3 10 11 5v3l-11-3v9l4 4v2l-7-2-7 2v-2l4-4v-9l-11 3v-3l11-5z' fill='%239ce8ff'/%3E%3Ccircle cx='78' cy='16' r='2.5' fill='%2360e5c4'/%3E%3C/svg%3E")}
+.map-wrap{border-color:#5a829b}
+.map-chip:first-child:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#75dfff;margin-right:6px;vertical-align:1px}
+@media(max-width:760px){.side-footer{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3v26M5 9l22 14M5 23L27 9M12 5l4 4 4-4M12 27l4-4 4 4M5 13l6-1-1-6M27 19l-6 1 1 6M5 19l6 1-1 6M27 13l-6-1 1-6" stroke="#dcf8ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div>USTRP RADAR<small>WINTER EDITION</small></div></div>
+  <nav class="nav" aria-label="Ana menü"><button class="active" type="button">HARİTA</button><button type="button" id="navFlights">UÇUŞLAR</button><button type="button" id="navAirports">MEYDANLAR</button></nav>
+  <label class="search"><span class="glass">⌕</span><input id="search" type="search" placeholder="Çağrı adı veya uçak ara"><span class="shortcut">/</span></label>
+  <div class="nav-actions"><button class="icon-button" id="settings" title="Bağlantı adresi" aria-label="Ayarlar">⚙</button><div class="connection"><i class="led demo" id="connectionLed"></i><span id="connectionText">DEMO</span></div></div>
+</header>
+<section class="winter-banner" aria-label="Kış teması">
+  <svg class="winter-scene" viewBox="0 0 1200 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="wsky" x2="0" y2="1"><stop stop-color="#08172c"/><stop offset="1" stop-color="#245b82"/></linearGradient>
+      <linearGradient id="waurora"><stop stop-color="#35e4c2" stop-opacity="0"/><stop offset=".45" stop-color="#54f5d6" stop-opacity=".48"/><stop offset=".75" stop-color="#7197ff" stop-opacity=".48"/><stop offset="1" stop-color="#7596ff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="wpeak" x2=".35" y2="1"><stop stop-color="#d0f2ff"/><stop offset=".55" stop-color="#6daace"/><stop offset="1" stop-color="#315b81"/></linearGradient>
+      <pattern id="wstars" width="103" height="43" patternUnits="userSpaceOnUse"><circle cx="10" cy="9" r="1.1" fill="#c1eeff"/><circle cx="46" cy="28" r=".7" fill="#fff"/><circle cx="79" cy="7" r=".8" fill="#b9e8ff"/><path d="M91 28v6m-3-3h6" stroke="#bceaff" stroke-width=".8"/></pattern>
+      <g id="wfir"><path d="M0 0l-6 13h3l-8 12h5l-10 13h14v5h4v-5h14L6 25h5L3 13h3z" fill="#123752"/><path d="M0 0l-6 13 6-3 6 3z M-3 15l-8 10 11-4 11 4-8-10z M-6 27l-10 11 16-5 16 5L6 27l-6 3z" fill="#81c2dc"/></g>
+    </defs>
+    <path d="M0 0h1200v140H0z" fill="url(#wsky)"/>
+    <path d="M310 92Q480 0 660 36T990 1L1200 0v30Q1030 7 860 61T530 42L310 108z" fill="url(#waurora)"/>
+    <path d="M0 0h1200v120H0z" fill="url(#wstars)"/>
+    <circle cx="1065" cy="25" r="16" fill="#b8efff" opacity=".14"/><circle cx="1065" cy="25" r="10" fill="#def8ff"/>
+    <path d="M355 132l110-48 38 14 79-60 39 28 54-45 75 68 55-32 48 32 69-54 42 27 53-51 76 72 35-20 72 60v27H355z" fill="#315e86"/>
+    <path d="M401 137l91-39 26 9 65-68 36 27 55-45 79 74 53-29 47 28 69-58 42 25 52-50 80 74 28-20 76 65v10H401z" fill="#477da4"/>
+    <path d="M518 107l65-68 36 27 55-45 79 74-65-34-14-26-20 23-38 25-32-30-23 27z M853 94l69-58 42 25 52-50 80 74-62-35-18-23-23 30-29 19-40-26-28 33z" fill="url(#wpeak)"/>
+    <path d="M0 132Q200 117 400 130T760 117Q900 107 1020 120T1200 112v28H0z" fill="#245477"/>
+    <path d="M0 140Q190 128 360 137T760 128Q900 119 1050 132T1200 122v18z" fill="#39769b"/>
+    <g><use href="#wfir" transform="translate(785 104) scale(.7)"/><use href="#wfir" transform="translate(816 95)"/><use href="#wfir" transform="translate(847 109) scale(.7)"/><use href="#wfir" transform="translate(873 88) scale(1.2)"/><use href="#wfir" transform="translate(910 101) scale(.85)"/><use href="#wfir" transform="translate(943 90) scale(1.15)"/><use href="#wfir" transform="translate(979 105) scale(.8)"/><use href="#wfir" transform="translate(1010 84) scale(1.3)"/><use href="#wfir" transform="translate(1051 99)"/><use href="#wfir" transform="translate(1090 82) scale(1.4)"/><use href="#wfir" transform="translate(1135 92) scale(1.2)"/><use href="#wfir" transform="translate(1175 78) scale(1.5)"/></g>
+  </svg>
+  <div class="winter-copy"><div class="winter-eyebrow"><span class="winter-spark">✦</span> USTRP SEASONAL <span class="winter-rule"></span></div><div class="winter-title">Kış Radarı <span>❄</span></div><div class="winter-subtitle">USTRP uçuş haritası · Kış teması</div></div>
+  <div class="winter-badge" aria-hidden="true">❄ &nbsp; WINTER EDITION</div>
+</section>
+<main class="main">
+  <aside class="sidebar">
+    <div class="side-head"><div class="side-title"><span>UÇUŞLAR</span><span class="count-pill" id="flightCount">0</span></div>
+    <div class="filter-row"><button class="filter active" data-filter="all">TÜMÜ</button><button class="filter" data-filter="air">HAVADA</button><button class="filter" data-filter="ground">YERDE</button></div></div>
+    <div class="list-labels"><span>UÇAK / ÇAĞRI ADI</span><span style="text-align:right">İRTİFA</span><span style="text-align:right">HIZ</span></div>
+    <div class="flight-list" id="flightList"></div><div class="side-footer"><strong>❄ &nbsp; WINTER EDITION</strong><span>USTRP kış teması</span></div>
+  </aside>
+  <section class="map-wrap" aria-label="Uçuş haritası">
+    <canvas id="map"></canvas>
+    <div class="map-topline"><span class="map-chip" id="mapMode">OYUN HARİTASI</span><span class="map-chip" id="mapRange">80 NM</span></div>
+    <div class="map-controls"><button id="zoomIn" title="Yakınlaştır">+</button><button id="zoomOut" title="Uzaklaştır">−</button><button id="locate" title="Uçağı bul">◎</button></div>
+    <div class="map-legend"><span><i class="legend-dot" style="background:#ed8c39"></i>USTRP uçağı</span><span><i class="legend-dot" style="background:#43bde6"></i>Seçili</span><span><i class="legend-dot" style="background:#82a991"></i>Meydan</span></div>
+    <div class="map-attribution">USTRP oyun koordinatları · dış harita verisi değildir</div>
+  </section>
+  <aside class="detail">
+    <div class="detail-head"><div class="detail-kicker">SEÇİLİ UÇUŞ</div><div class="detail-name" id="detailCallsign">Uçak seç</div><div class="detail-type" id="detailType">Haritada veya listede bir USTRP uçağına tıkla</div><div class="detail-live"><i class="led live"></i> UÇUŞ BİLGİSİ</div></div>
+    <div class="detail-section"><div class="section-label">UÇUŞ BİLGİLERİ</div><div class="metrics">
+      <div><div class="metric-label">İRTİFA</div><div class="metric-value" id="altitude">—</div></div><div><div class="metric-label">YER HIZI</div><div class="metric-value" id="speed">—</div></div>
+      <div><div class="metric-label">YÖN</div><div class="metric-value" id="heading">—</div></div><div><div class="metric-label">MESAFE</div><div class="metric-value" id="distance">—</div></div>
+    </div></div>
+    <div class="detail-section"><div class="section-label">YAKIN MEYDAN</div><div class="route"><i class="route-point"></i><i class="route-line"></i><i class="route-point"></i></div><div class="route-caption"><span id="nearestAirport">—</span><span id="nearestDistance">—</span></div></div>
+    <div class="detail-section"><div class="section-label">HARİTA KONUMU</div><div class="metrics"><div><div class="metric-label">X</div><div class="metric-value" id="coordX">—</div></div><div><div class="metric-label">Z</div><div class="metric-value" id="coordZ">—</div></div></div></div>
+  </aside>
+</main>
+<footer class="statusbar"><div class="status-left"><span id="statusText">Örnek uçuş verileri gösteriliyor</span><span id="serverCount">0 SUNUCU</span><span id="updateTime">SON GÜNCELLEME —</span></div><div class="status-right">USTRP · WINTER EDITION</div></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const canvas = $("map");
+    const ctx = canvas.getContext("2d");
+    const terrainImage = new Image();
+    // Screenshot anchors: MC at (278,409), KEF at (1549,409).
+    const terrainScale = 56000 / (1549 - 278);
+    const terrainOrigin = {x:-28000 - 278 * terrainScale, z:-409 * terrainScale};
+    terrainImage.onload = () => drawMap();
+    terrainImage.src = "./ustrp-map.png";
+    const historyById = new Map();
+    let flights = [], airports = [], selectedId = null, filterMode = "all", query = "";
+    let zoom = 1, pan = {x:0,z:0}, dragging = false, dragStart = null, didDrag = false;
+    let live = false, serverCount = 0, lastUpdated = null;
+    const NM_PER_STUD = 0.001;
+    const DEMO = [
+      {id:"demo-f16-1",callsign:"TURAF 21",type:"F-16C Fighting Falcon",x:-4200,y:6800,z:1800,heading:44,speedKt:382,altitudeFt:18400,nearestAirport:"McConnell AFB",nearestId:"KICT"},
+      {id:"demo-f16-2",callsign:"TURAF 07",type:"F-16C Fighting Falcon",x:5200,y:9100,z:-2600,heading:278,speedKt:416,altitudeFt:23100,nearestAirport:"McConnell AFB",nearestId:"KICT"},
+      {id:"demo-c17",callsign:"RCH 841",type:"C-17 Globemaster III",x:11200,y:10100,z:6500,heading:122,speedKt:291,altitudeFt:28700,nearestAirport:"Keflavík",nearestId:"BIKF"},
+      {id:"demo-f35",callsign:"VIPER 5",type:"F-35B Lightning II",x:-14500,y:3200,z:-7200,heading:18,speedKt:445,altitudeFt:27900,nearestAirport:"McConnell AFB",nearestId:"KICT"},
+      {id:"demo-f22",callsign:"RAPTOR 11",type:"F-22 Raptor",x:2400,y:12200,z:12500,heading:190,speedKt:398,altitudeFt:31900,nearestAirport:"Keflavík",nearestId:"BIKF"}
+    ].map(f => Object.assign({serverId:"demo",updatedAt:Date.now()},f));
+
+    function apiRoot() {
+      const fromQuery = new URLSearchParams(location.search).get("api");
+      const saved = localStorage.getItem("ustrpRadarApi");
+      const value = (fromQuery || saved || (location.protocol === "file:" ? "" : location.origin)).trim();
+      return value.replace(/\/+$/,"");
+    }
+    function toast(message) {
+      const el=$("toast");el.textContent=message;el.classList.add("show");
+      clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);
+    }
+    function headingText(value){return String(Math.round(((Number(value)||0)%360+360)%360)).padStart(3,"0")+"°";}
+    function setFeed(payload){
+      flights=Array.isArray(payload.flights)?payload.flights:[];
+      airports=Array.isArray(payload.airports)?payload.airports:[];
+      serverCount=Number(payload.serverCount)||0;
+      lastUpdated=payload.updatedAt?new Date(payload.updatedAt):new Date();
+      live=true;$("connectionLed").className="led live";$("connectionText").textContent="CANLI";
+      $("mapMode").textContent="USTRP CANLI";$("statusText").textContent="Roblox sunucusuna bağlı";
+    }
+    function setDemo(){
+      const now=Date.now();
+      flights=DEMO.map((f,i)=>{const a=now/42000+i*1.6;return Object.assign({},f,{x:f.x+Math.cos(a)*120,z:f.z+Math.sin(a)*120,heading:(f.heading+Math.floor(now/15000))%360,updatedAt:now});});
+      airports=[{id:"KICT",name:"McConnell AFB",x:-21000,z:4000},{id:"BIKF",name:"Keflavík",x:24000,z:-12000}];
+      serverCount=1;lastUpdated=new Date(now);live=false;
+      $("connectionLed").className="led demo";$("connectionText").textContent="DEMO";
+      $("mapMode").textContent="DEMO UÇUŞLARI";$("statusText").textContent="Örnek uçuş verileri · oyun bağlantısı bekleniyor";
+    }
+    function recordHistory(){
+      const now=Date.now();
+      for(const f of flights){
+        const points=historyById.get(f.id)||[];const last=points[points.length-1];
+        if(!last||now-last.t>2400)points.push({x:f.x,z:f.z,t:now});
+        while(points.length&&now-points[0].t>120000)points.shift();
+        historyById.set(f.id,points);
+      }
+    }
+    function centerPoint(){
+      const focus=flights.find(f=>f.id===selectedId);
+      return focus?{x:(Number(focus.x)||0)+pan.x,z:(Number(focus.z)||0)+pan.z}:{x:pan.x,z:pan.z};
+    }
+    function mapScale(w,h){
+      return Math.min(w/(1799*terrainScale*1.04),h/(849*terrainScale*1.04))*zoom;
+    }
+    function mapPoint(x,z,w,h,focus,scale){
+      return {x:w/2+(x-focus.x)*scale,y:h/2+(z-focus.z)*scale};
+    }
+    function resizeCanvas(){
+      const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));
+      ctx.setTransform(dpr,0,0,dpr,0,0);drawMap();
+    }
+    function drawMap(){
+      if(!ctx)return;const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(!w||!h)return;
+      const dpr=Math.min(window.devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+      ctx.fillStyle="#b8cbd0";ctx.fillRect(0,0,w,h);
+      const focus=centerPoint(),pxPerStud=mapScale(w,h),spanNm=w/pxPerStud*NM_PER_STUD;
+      const toPx=(x,z)=>mapPoint(x,z,w,h,focus,pxPerStud);
+      if(terrainImage.complete && terrainImage.naturalWidth){
+        ctx.save();ctx.translate(w/2,h/2);
+        ctx.drawImage(terrainImage,(terrainOrigin.x-focus.x)*pxPerStud,(terrainOrigin.z-focus.z)*pxPerStud,terrainImage.naturalWidth*terrainScale*pxPerStud,terrainImage.naturalHeight*terrainScale*pxPerStud);
+        ctx.restore();
+      }
+      for(const a of airports){
+        const p=toPx(Number(a.x)||0,Number(a.z)||0);if(p.x<-30||p.x>w+30||p.y<-20||p.y>h+20)continue;
+        ctx.fillStyle="#526f58";ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+        ctx.font="700 10px Segoe UI,sans-serif";ctx.fillStyle="#354d3d";ctx.fillText(a.id||a.name||"MEYDAN",p.x+7,p.y-6);
+      }
+      const now=Date.now();
+      for(const f of flights){
+        const trail=historyById.get(f.id)||[];if(trail.length<2)continue;
+        ctx.beginPath();let started=false;for(const point of trail){const p=toPx(point.x,point.z);if(!started){ctx.moveTo(p.x,p.y);started=true;}else ctx.lineTo(p.x,p.y);}
+        ctx.strokeStyle=f.id===selectedId?"#167fa5aa":"#ed8c3970";ctx.lineWidth=f.id===selectedId?2:1.2;ctx.stroke();
+      }
+      for(const f of flights){
+        const p=toPx(Number(f.x)||0,Number(f.z)||0);if(p.x<-40||p.x>w+40||p.y<-40||p.y>h+40)continue;
+        const selected=f.id===selectedId;
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate((Number(f.heading)||0)*Math.PI/180);
+        ctx.fillStyle=selected?"#167fa5":(f.isOwn?"#31a8d1":"#ed8c39");ctx.shadowColor="#18232b66";ctx.shadowBlur=4;
+        ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(-3,-3);ctx.lineTo(-12,3);ctx.lineTo(-12,6);ctx.lineTo(-3,4);ctx.lineTo(-2,11);ctx.lineTo(-6,14);ctx.lineTo(0,13);ctx.lineTo(6,14);ctx.lineTo(2,11);ctx.lineTo(3,4);ctx.lineTo(12,6);ctx.lineTo(12,3);ctx.lineTo(3,-3);ctx.closePath();ctx.fill();ctx.restore();
+        ctx.font=(selected?"800 ":"700 ")+"11px Segoe UI,sans-serif";ctx.fillStyle="#18242b";ctx.shadowColor="#ffffffcc";ctx.shadowBlur=3;
+        ctx.fillText(f.callsign||f.type||"UÇAK",p.x+11,p.y-9);ctx.shadowBlur=0;
+      }
+      const own=flights.find(f=>f.isOwn);if(own){const p=toPx(own.x,own.z);ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);ctx.strokeStyle="#177fa466";ctx.lineWidth=2;ctx.stroke();}
+      const scaleNm=zoom>2.8?5:(zoom>1.5?10:20),scalePx=Math.min((scaleNm/NM_PER_STUD)*pxPerStud,150);
+      ctx.strokeStyle="#203940";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(22,h-31);ctx.lineTo(22+scalePx,h-31);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(22,h-35);ctx.lineTo(22,h-27);ctx.moveTo(22+scalePx,h-35);ctx.lineTo(22+scalePx,h-27);ctx.stroke();
+      ctx.font="700 10px Segoe UI";ctx.fillStyle="#233b42";ctx.fillText(scaleNm+" NM",24,h-38);$("mapRange").textContent=Math.round(spanNm)+" NM";
+    }
+    function visibleFlights(){
+      return flights.filter(f=>{
+        const text=(String(f.callsign||"")+" "+String(f.type||"")).toLowerCase();
+        if(query&&!text.includes(query.toLowerCase()))return false;
+        if(filterMode==="air"&&Number(f.speedKt)<35)return false;
+        if(filterMode==="ground"&&Number(f.speedKt)>=35)return false;
+        return true;
+      }).sort((a,b)=>(a.isOwn?-1:0)-(b.isOwn?-1:0)||String(a.callsign).localeCompare(String(b.callsign)));
+    }
+    function renderList(){
+      const list=$("flightList"),data=visibleFlights();$("flightCount").textContent=String(data.length);list.replaceChildren();
+      if(!data.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=flights.length?"Bu aramada uçak bulunamadı.":"Henüz canlı uçak verisi yok.";list.append(empty);return;}
+      for(const f of data){
+        const row=document.createElement("button");row.className="flight"+(f.id===selectedId?" selected":"");row.type="button";
+        const main=document.createElement("span");main.className="flight-main";
+        const call=document.createElement("span");call.className="callsign";call.textContent=f.callsign||"BİLİNMİYOR";
+        const type=document.createElement("span");type.className="aircraft";type.textContent=f.type||"Uçak";main.append(call,type);
+        const alt=document.createElement("span");alt.className="flight-num";alt.textContent=Number(f.altitudeFt||0).toLocaleString("tr-TR")+" ft";
+        const speed=document.createElement("span");speed.className="flight-num";speed.textContent=String(Math.round(Number(f.speedKt)||0));const kt=document.createElement("small");kt.textContent="kt";speed.append(kt);
+        row.append(main,alt,speed);row.addEventListener("click",()=>selectFlight(f.id));list.append(row);
+      }
+    }
+    function selectFlight(id){selectedId=id;renderList();renderDetails();drawMap();}
+    function renderDetails(){
+      const f=flights.find(item=>item.id===selectedId);
+      if(!f){$("detailCallsign").textContent="Uçak seç";$("detailType").textContent="Haritada veya listede bir USTRP uçağına tıkla";$("altitude").textContent="—";$("speed").textContent="—";$("heading").textContent="—";$("distance").textContent="—";$("nearestAirport").textContent="—";$("nearestDistance").textContent="—";$("coordX").textContent="—";$("coordZ").textContent="—";return;}
+      $("detailCallsign").textContent=f.callsign||"Bilinmeyen uçuş";$("detailType").textContent=f.type||"Uçak";
+      $("altitude").textContent=Number(f.altitudeFt||0).toLocaleString("tr-TR")+" ft";$("speed").textContent=Math.round(Number(f.speedKt)||0)+" kt";
+      $("heading").textContent=headingText(f.heading);
+      const own=flights.find(item=>item.isOwn),dist=own?Math.hypot((Number(f.x)||0)-own.x,(Number(f.z)||0)-own.z)*NM_PER_STUD:0;
+      $("distance").textContent=dist.toFixed(1)+" NM";$("nearestAirport").textContent=f.nearestAirport||"—";
+      $("nearestDistance").textContent=(Number(f.airportDistanceNm)||0).toFixed(1)+" NM";
+      $("coordX").textContent=Math.round(Number(f.x)||0).toLocaleString("tr-TR");$("coordZ").textContent=Math.round(Number(f.z)||0).toLocaleString("tr-TR");
+    }
+    function updateStatus(){
+      $("serverCount").textContent=serverCount+" SUNUCU";
+      $("updateTime").textContent="SON GÜNCELLEME "+(lastUpdated?lastUpdated.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"—");
+      $("connectionLed").className="led "+(live?"live":"demo");$("connectionText").textContent=live?"CANLI":"DEMO";
+    }
+    async function poll(){
+      const root=apiRoot();
+      if(root){try{const response=await fetch(root+"/api/flights",{cache:"no-store"});if(!response.ok)throw new Error("API "+response.status);const payload=await response.json();if(payload&&payload.ok){setFeed(payload);}else throw new Error("Feed okunamadı");}
+        catch(error){if(live)$("statusText").textContent="Bağlantı koptu · son uçuş bilgileri korunuyor";else setDemo();}}
+      else setDemo();
+      recordHistory();renderList();renderDetails();updateStatus();drawMap();
+    }
+    function showSettings(){
+      const answer=prompt("Radar API adresi (örnek: https://ustrp-flight-radar.vercel.app). Demo için boş bırak:",apiRoot());
+      if(answer===null)return;const value=answer.trim().replace(/\/+$/,"");
+      if(value)localStorage.setItem("ustrpRadarApi",value);else localStorage.removeItem("ustrpRadarApi");
+      toast(value?"Bağlantı adresi kaydedildi.":"Demo modu açıldı.");poll();
+    }
+    $("search").addEventListener("input",event=>{query=event.target.value.trim();renderList();});
+    document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(item=>item.classList.remove("active"));button.classList.add("active");filterMode=button.dataset.filter;renderList();}));
+    $("settings").addEventListener("click",showSettings);
+    $("zoomIn").addEventListener("click",()=>{zoom=Math.min(zoom*1.35,8);drawMap();});
+    $("zoomOut").addEventListener("click",()=>{zoom=Math.max(zoom/1.35,.35);drawMap();});
+    $("locate").addEventListener("click",()=>{pan={x:0,z:0};selectedId=(flights.find(f=>f.isOwn)||{}).id||null;renderList();renderDetails();drawMap();});
+    $("navFlights").addEventListener("click",()=>{$("flightList").scrollTo({top:0,behavior:"smooth"});$("search").focus();});
+    $("navAirports").addEventListener("click",()=>toast(airports.length+" meydan bilgisi bağlı"));
+    canvas.addEventListener("wheel",event=>{event.preventDefault();zoom=Math.max(.35,Math.min(8,zoom*(event.deltaY<0?1.12:.89)));drawMap();},{passive:false});
+    canvas.addEventListener("pointerdown",event=>{dragging=true;didDrag=false;dragStart={x:event.clientX,y:event.clientY,panX:pan.x,panZ:pan.z};canvas.classList.add("dragging");canvas.setPointerCapture(event.pointerId);});
+    canvas.addEventListener("pointermove",event=>{if(!dragging||!dragStart)return;if(Math.hypot(event.clientX-dragStart.x,event.clientY-dragStart.y)>4)didDrag=true;const rect=canvas.getBoundingClientRect(),scale=mapScale(rect.width,rect.height);pan.x=dragStart.panX-(event.clientX-dragStart.x)/scale;pan.z=dragStart.panZ-(event.clientY-dragStart.y)/scale;drawMap();});
+    canvas.addEventListener("pointerup",()=>{dragging=false;dragStart=null;canvas.classList.remove("dragging");});
+    canvas.addEventListener("click",event=>{
+      if(didDrag){didDrag=false;return;}
+      const rect=canvas.getBoundingClientRect(),focus=centerPoint(),scale=mapScale(rect.width,rect.height);
+      let closest=null,best=24;
+      for(const f of flights){const p=mapPoint(f.x,f.z,rect.width,rect.height,focus,scale),d=Math.hypot(event.clientX-rect.left-p.x,event.clientY-rect.top-p.y);if(d<best){closest=f;best=d;}}
+      if(closest)selectFlight(closest.id);
+    });
+    window.addEventListener("resize",resizeCanvas);
+    resizeCanvas();setDemo();renderList();renderDetails();updateStatus();poll();setInterval(poll,2500);
+  </script>
+</body>
+</html>
